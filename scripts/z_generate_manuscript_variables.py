@@ -3,7 +3,7 @@
 
 Thin orchestrator: writes ``output/data/manuscript_variables.json`` by
 computing ``generate_variables()``. Result-derived tokens always come from the
-real assessment; config tokens come from ``manuscript/config.yaml``.
+real assessment; config tokens come from ``docs/manuscript/config.yaml``.
 """
 
 from __future__ import annotations

@@ -23,9 +23,9 @@ models in `src/quantum_of_solace/` — not the exemplar it was forked from.
 * [`../README.md`](../README.md) — what the package is and how to run it.
 * [`../AGENTS.md`](../AGENTS.md) — the working agreement and verification checklist.
 * [`../TODO.md`](../TODO.md) — what is actually left to do.
-* [`../manuscript/AGENTS.md`](../manuscript/AGENTS.md) — the manuscript token
+* [`manuscript/AGENTS.md`](manuscript/AGENTS.md) — the manuscript token
   protocol and the figure/label table.
-* [`../manuscript/layer_contract.yaml`](../manuscript/layer_contract.yaml) —
+* [`manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml) —
   the machine-readable form of the layer rules stated in `architecture.md`.
 
 ## The one rule that governs all of these
