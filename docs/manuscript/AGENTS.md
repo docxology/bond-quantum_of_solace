@@ -1,6 +1,6 @@
 # QUANTUM — Quantum of Solace (2008) special-agent mission software
 
-Manuscript identity and result tokens are injected from `manuscript/config.yaml`
+Manuscript identity and result tokens are injected from `docs/manuscript/config.yaml`
 and `src/quantum_of_solace/manuscript_variables.py`; never hand-author a metric
 in prose. Figures are referenced via Pandoc-crossref `[@fig:label]` and live
 under `output/figures/`.
@@ -42,7 +42,7 @@ python3 -c "import json,pathlib;print('\n'.join(sorted(json.loads(pathlib.Path('
 
 | Prefix | Source | Carries |
 |---|---|---|
-| `BOND_*`, `CONFIG_*`, `PYTHON_VERSION`, `GENERATION_TIMESTAMP` | `manuscript/config.yaml` | Identity, version, keywords, the deterministic date stamp |
+| `BOND_*`, `CONFIG_*`, `PYTHON_VERSION`, `GENERATION_TIMESTAMP` | `docs/manuscript/config.yaml` | Identity, version, keywords, the deterministic date stamp |
 | `MISSION_SEED` | `mission.py` | The provenance seed |
 | `HYDRO_*` | `assess_hydrology` | Supply, whole-network routable delivery, node/route/aquifer/settlement counts, settlement names |
 | `RESULT_BORDER_*`, `RESULT_VALLEY_*` | `assess_hydrology` | Per-settlement routing maxima — alternatives competing for the same yield, never to be summed in prose |

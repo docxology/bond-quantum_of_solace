@@ -164,7 +164,7 @@ the same assessment always yields the same digest regardless of dict ordering.
 * `tests/` → the package + `bond_api` (protocol conformance).
 
 The machine-readable form of these rules is
-[`../manuscript/layer_contract.yaml`](../manuscript/layer_contract.yaml).
+[`manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml).
 
 ## Adding a capability
 
