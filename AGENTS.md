@@ -77,7 +77,7 @@ sandbox disabled.
 | `src/quantum_of_solace/manuscript_variables.py`, `figures.py` | Token hydration and figure generation, both reading `analysis.py` |
 | `scripts/` | Thin orchestrators (`sys.path` bootstrap, argument dispatch, printing) — no business logic |
 
-Machine-readable form: [`manuscript/layer_contract.yaml`](manuscript/layer_contract.yaml).
+Machine-readable form: [`docs/manuscript/layer_contract.yaml`](docs/manuscript/layer_contract.yaml).
 
 ## Hard guardrails
 
@@ -94,7 +94,7 @@ Machine-readable form: [`manuscript/layer_contract.yaml`](manuscript/layer_contr
   forked from). The Verify command above checks it; its pattern is written as a
   bracket class so the check is not satisfied by its own text.
 - **Never hand-author a metric** — not in the manuscript, not in these docs.
-  Metrics are injected from `manuscript/config.yaml` plus
+  Metrics are injected from `docs/manuscript/config.yaml` plus
   `src/quantum_of_solace/manuscript_variables.py`, and two live tests fail if
   one is typed by hand.
 - **Keep leverage dimensionally consistent.** Inflow, max release and

@@ -74,7 +74,7 @@ class TestManuscriptCrossReference:
 
     @staticmethod
     def _sections() -> list[Path]:
-        return sorted((PROJECT_ROOT / "manuscript").glob("[0-9]*.md"))
+        return sorted((PROJECT_ROOT / "docs" / "manuscript").glob("[0-9]*.md"))
 
     @staticmethod
     def _tokens_in(sections: list[Path]) -> set[str]:

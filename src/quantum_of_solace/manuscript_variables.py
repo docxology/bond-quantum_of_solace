@@ -2,7 +2,7 @@
 
 :func:`generate_variables` computes the ``{{TOKEN}}`` map that manuscript
 sections reference. Configuration values (identity, keywords, date) come from
-``manuscript/config.yaml``; result-derived tokens come from the real
+``docs/manuscript/config.yaml``; result-derived tokens come from the real
 :func:`quantum_of_solace.analysis.run_quantum_assessment` — never hand-authored
 prose numbers. The default ``now`` is taken from the config date so hydration
 is deterministic.
@@ -21,11 +21,11 @@ from quantum_of_solace.mission import MISSION_SEED, QUANTUM_CODENAME
 __all__ = ["load_mission_config", "generate_variables"]
 
 #: Default location of the manuscript config, relative to the package root.
-DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "manuscript" / "config.yaml"
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "docs/manuscript" / "config.yaml"
 
 
 def load_mission_config(config_path: Path | None = None) -> dict[str, Any]:
-    """Load ``manuscript/config.yaml`` as a plain mapping."""
+    """Load ``docs/manuscript/config.yaml`` as a plain mapping."""
     path = Path(config_path) if config_path is not None else DEFAULT_CONFIG_PATH
     with open(path, encoding="utf-8") as handle:
         raw = yaml.safe_load(handle)
