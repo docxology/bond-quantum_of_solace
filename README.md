@@ -59,7 +59,7 @@ Three further modules bind those six together:
 | `quantum_of_solace/analysis.py` | The single deterministic assessment. Six `assess_*` functions plus `run_quantum_assessment()`, run on fixed `default_*` instances. Genuinely composed: pricing takes its supplies from the reservoir simulation, interdiction attacks the same hydrology network the delivery figures come from |
 | `quantum_of_solace/mission.py` | The thin `bond_api` adapter (see below). Adds no mathematics |
 | `quantum_of_solace/figures.py` | Six deterministic matplotlib generators, one per model |
-| `quantum_of_solace/manuscript_variables.py` | Hydrates the manuscript token map from `manuscript/config.yaml` plus the live assessment |
+| `quantum_of_solace/manuscript_variables.py` | Hydrates the manuscript token map from `docs/manuscript/config.yaml` plus the live assessment |
 
 Every reported number is computed from these modules on fixed instances —
 never hand-authored.
@@ -92,7 +92,7 @@ under the `quantum_of_solace` slug.
 src/quantum_of_solace/   pure domain core + mission adapter + manuscript hydration
 scripts/                 thin CLIs (run_mission, generate_analysis, manuscript vars)
 tests/                   real-data tests, zero mocks
-manuscript/              token-hydrated sections + config + references
+docs/manuscript/              token-hydrated sections + config + references
 docs/                    agent-facing documentation hub
 output/                  regenerable analysis artifacts (git-ignored)
 ```
