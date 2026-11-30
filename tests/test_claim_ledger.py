@@ -22,7 +22,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 LEDGER_PATH = PROJECT_ROOT / "data" / "claim_ledger.yaml"
 
 #: Bibtex keys defined in the manuscript bibliography, for attribution checking.
-BIB_PATH = PROJECT_ROOT / "manuscript" / "references.bib"
+BIB_PATH = PROJECT_ROOT / "docs" / "manuscript" / "references.bib"
 
 
 def _ledger() -> dict:
