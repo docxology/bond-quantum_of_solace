@@ -34,3 +34,6 @@ Token values are hydrated from `config.yaml` plus the live assessment. Never
 hand-author a metric here — `tests/test_scripts_smoke.py` re-derives the token
 map and fails on an ungenerated token, and separately fails on any bare decimal
 left in the results narrative.
+
+The resolved sections land in `output/manuscript/` — that copy is generated
+output, not maintained source; edit the numbered sections here.
