@@ -140,4 +140,4 @@ film packages plus the shared infrastructure (`bond-api`, `bond-utilities`, `bon
 `bond-api` (the frozen protocol); the domain core stays importable without it.
 See [`docs/agent_instructions.md`](docs/agent_instructions.md) for the
 guardrails and [`docs/architecture.md`](docs/architecture.md) for the
-module-by-module map.
+module-by-module map. The [documentation index](docs/README.md) lists the rest.
