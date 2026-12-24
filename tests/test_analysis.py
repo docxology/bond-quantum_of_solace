@@ -249,6 +249,19 @@ class TestAssessmentParameterMetadata:
         metrics = assess_water_cartel([Dam("only", 100.0, 50.0, 10.0, 20.0, 15.0)])
         assert metrics["ownership_share"] == 0.0
         assert metrics["leverage_to_ownership"] == 0.0
+        assert metrics["controlled_dam_count"] == 0
+        assert metrics["controlled_dams"] == []
+
+    def test_controlled_dam_count_counts_only_dams_present_in_the_fleet(self):
+        """A fleet missing one controlled dam must report the fleet's count."""
+        fleet = [
+            Dam("highland_reservoir", 500.0, 320.0, 80.0, 120.0, 90.0, 0.05),
+            Dam("uncontrolled", 100.0, 50.0, 10.0, 20.0, 15.0),
+        ]
+        metrics = assess_water_cartel(fleet)
+        assert metrics["controlled_dam_count"] == 1
+        assert metrics["controlled_dams"] == ["highland_reservoir"]
+        assert metrics["ownership_share"] == pytest.approx(0.5)
 
     def test_cartel_graph_band_fields(self):
         metrics = assess_cartel_graph()

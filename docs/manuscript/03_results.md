@@ -1,7 +1,7 @@
 # Results
 
 All results below are computed by `quantum_of_solace/analysis.py` on the fixed
-canonical problem instances and injected from `manuscript/config.yaml` + the
+canonical problem instances and injected from `docs/manuscript/config.yaml` + the
 assessment — they are measured, not authored.
 
 ## 1. Desert water network resilience
@@ -30,7 +30,7 @@ therefore accounted separately and exactly — in the per-node mass balance and 
 the effective unit cost that shortest-effort routing minimises. Routed volume is
 an upper bound on delivered volume, and this manuscript does not claim otherwise.
 
-![Settlement delivery under maximum flow](../output/figures/hydrology_settlement_delivery.png){#fig:delivery}
+![Settlement delivery under maximum flow](../../output/figures/hydrology_settlement_delivery.png){#fig:delivery}
 
 ## 2. Cartel leverage over water rights
 
@@ -56,7 +56,7 @@ itself, not a direction assumed in advance — the model is free to return a val
 above 1, and on this fleet it does not. @fig:leverage reports leverage per dam;
 controlled dams are red.
 
-![Cartel leverage by dam](../output/figures/water_cartel_leverage.png){#fig:leverage}
+![Cartel leverage by dam](../../output/figures/water_cartel_leverage.png){#fig:leverage}
 
 ## 3. Multi-resource commodity control
 
@@ -70,7 +70,7 @@ concentration per commodity, and
 the dominance map shows the shadow cartel holding the largest share of water
 and lithium while a rival syndicate and a state utility split copper and grain.
 
-![Herfindahl–Hirschman concentration by commodity](../output/figures/cartel_hhi_concentration.png){#fig:hhi}
+![Herfindahl–Hirschman concentration by commodity](../../output/figures/cartel_hhi_concentration.png){#fig:hhi}
 
 ## 4. Water scarcity pricing
 
@@ -103,7 +103,7 @@ underlying market is already monopolistic: the monopoly price would be
 **{{PRICE_DWL}}** versus the competitive outcome. @fig:pricing shows the demand
 curve with the baseline, restricted and monopoly prices.
 
-![Water scarcity pricing under cartel restriction](../output/figures/water_pricing_curve.png){#fig:pricing}
+![Water scarcity pricing under cartel restriction](../../output/figures/water_pricing_curve.png){#fig:pricing}
 
 ## 5. Aqueduct interdiction and resilience
 
@@ -122,7 +122,7 @@ worst-case interdiction sequence: {{RESIL_SEQ_STEPS}} well-chosen cuts remove
 leaving {{RESIL_SEQ_DELIVERY_AFTER}} units still flowing — a heavy loss, but not
 a total collapse.
 
-![Greedy worst-case aqueduct interdiction](../output/figures/resilience_route_criticality.png){#fig:interdict}
+![Greedy worst-case aqueduct interdiction](../../output/figures/resilience_route_criticality.png){#fig:interdict}
 
 ## 6. Cooperative power over the portfolio
 
@@ -135,4 +135,4 @@ of {{SHAPLEY_GAP}} — and {{SHAPLEY_TOP_ACTOR}}'s normalised Banzhaf power is
 {{SHAPLEY_BANZHAF_QUANTUM}}. @fig:shapley plots the per-actor Shapley values,
 with the dominant actor highlighted.
 
-![Cooperative power over the commodity portfolio](../output/figures/cartel_shapley_power.png){#fig:shapley}
+![Cooperative power over the commodity portfolio](../../output/figures/cartel_shapley_power.png){#fig:shapley}

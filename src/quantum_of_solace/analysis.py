@@ -120,15 +120,16 @@ def assess_water_cartel(
     fleet = dams if dams is not None else default_dams()
     report = cartel_leverage(fleet, set(CONTROLLED_DAMS), RESTRICTION_FRAC, SIMULATION_PERIODS)
     aggregate = float(cast("float", report["aggregate"]))
-    controlled_in_fleet = sum(1 for dam in fleet if dam.name in CONTROLLED_DAMS)
+    controlled_dams = sorted(dam.name for dam in fleet if dam.name in CONTROLLED_DAMS)
+    controlled_in_fleet = len(controlled_dams)
     ownership_share = controlled_in_fleet / len(fleet) if fleet else 0.0
     return {
         "aggregate_leverage": report["aggregate"],
         "restriction_frac": RESTRICTION_FRAC,
         "periods": SIMULATION_PERIODS,
         "dam_count": len(fleet),
-        "controlled_dam_count": len(CONTROLLED_DAMS),
-        "controlled_dams": sorted(CONTROLLED_DAMS),
+        "controlled_dam_count": controlled_in_fleet,
+        "controlled_dams": controlled_dams,
         "ownership_share": ownership_share,
         "leverage_to_ownership": aggregate / ownership_share if ownership_share > 0.0 else 0.0,
         "horizon_demand": report["horizon_demand"],

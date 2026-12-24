@@ -37,19 +37,26 @@ left in the results narrative.
 
 The resolved sections land in `output/manuscript/` — that copy is generated
 output, not maintained source; edit the numbered sections here.
+`scripts/z_generate_manuscript_variables.py` substitutes every `{{TOKEN}}` and
+copies `config.yaml`, `references.bib` and `preamble.md` alongside so the
+generated directory renders standalone.
 
 ## Render
 
-Render the hydrated sections to a PDF with Pandoc and XeLaTeX:
+Render the hydrated sections to a PDF with Pandoc, `pandoc-crossref` and
+XeLaTeX:
 
 ```bash
-cd docs/manuscript
+cd output/manuscript
 pandoc --standalone --fail-if-warnings --pdf-engine=xelatex \
+  --filter pandoc-crossref \
   --metadata-file=config.yaml \
   --citeproc --bibliography=references.bib \
   [0-9][0-9]_*.md -o working-draft.pdf
 ```
 
-Prerequisites: Pandoc with `--citeproc`, a XeLaTeX installation, plus
-`config.yaml` and `references.bib` in this directory. Output:
-`docs/manuscript/working-draft.pdf`.
+Prerequisites: Pandoc with `--citeproc`, the `pandoc-crossref` filter, and a
+XeLaTeX installation. The figure links in the sections are relative to this
+directory and resolve to `output/figures/`, which
+`scripts/generate_analysis.py` writes. Output:
+`output/manuscript/working-draft.pdf`.

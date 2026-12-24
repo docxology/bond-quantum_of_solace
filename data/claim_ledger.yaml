@@ -39,10 +39,10 @@ claims:
 
   - id: "quantum.water_cartel.aggregate_leverage"
     claim: >-
-      Controlling 2 of 3 dams at a 0.5 restriction withholds 0.256 of the
+      Controlling 2 of 3 dams at a 0.5 restriction withholds 0.251 of the
       fleet's downstream demand over the 12-period horizon. Numerator and
       denominator are both horizon volumes, so the value is a share in [0, 1].
-    value: 0.256
+    value: 0.251
     tolerance: 0.0005
     token: "RESULT_AGG_LEVERAGE"
     evidence: "quantum_of_solace.water_cartel.cartel_leverage; analysis.assess_water_cartel"
@@ -51,7 +51,7 @@ claims:
   - id: "quantum.water_cartel.leverage_to_ownership"
     claim: >-
       The cartel holds 2 of 3 dams (66.7% of the fleet, a controlling share) and
-      converts it into 25.6% of horizon demand withheld — a ratio of 0.38. The
+      converts it into 25.1% of horizon demand withheld — a ratio of 0.38. The
       converted share is BELOW the ownership share, not a multiple of it.
     value: 0.38
     tolerance: 0.005
@@ -61,11 +61,11 @@ claims:
 
   - id: "quantum.pricing.point_elasticity"
     claim: >-
-      Magnitude of the point price elasticity of demand at the baseline is 0.869
-      = p/(b*q) = 46.483/(0.25*214.067). Below 1, so demand is inelastic there;
+      Magnitude of the point price elasticity of demand at the baseline is 0.879
+      = p/(b*q) = 46.772/(0.25*212.913). Below 1, so demand is inelastic there;
       the proportional price rise exceeds the proportional volume cut by exactly
-      1/0.869.
-    value: 0.869
+      1/0.879.
+    value: 0.8787
     tolerance: 0.0005
     token: "PRICE_ELASTICITY"
     evidence: "quantum_of_solace.pricing.point_elasticity; analysis.assess_pricing"

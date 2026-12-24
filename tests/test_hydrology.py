@@ -219,6 +219,28 @@ class TestMaxFlow:
         assert empty.total_flow == 0.0
         assert empty.augmentations == 0
 
+    def test_parallel_routes_keep_their_own_flows(self):
+        """Parallel routes on one pair must not overwrite each other's flow."""
+        net = HydrologicalNetwork(
+            [Aquifer("a", 100.0)],
+            [
+                Route("a", "b", 5.0, 1.0, 0.0),
+                Route("a", "b", 10.0, 1.0, 0.0),
+                Route("b", "c", 8.0, 1.0, 0.0),
+            ],
+        )
+        solution = net.max_flow("a", "c")
+        assert solution.total_flow == pytest.approx(8.0)
+        assert solution.flow_on("a", "b") == pytest.approx(8.0)
+        # Both parallel legs are reported separately: 5.0 + 3.0 through the
+        # 8.0 bottleneck, and their sum matches the pair flow.
+        a_to_b = [volume for source, target, volume in solution.edge_flows if (source, target) == ("a", "b")]
+        assert sorted(a_to_b) == pytest.approx([3.0, 5.0])
+        assert sum(a_to_b) == pytest.approx(solution.flow_on("a", "b"))
+        assert sum(volume for _, target, volume in solution.edge_flows if target == "c") == pytest.approx(
+            solution.total_flow
+        )
+
     def test_diamond_routing_uses_intermediate_nodes(self):
         # A multi-branch network through intermediate nodes A, B, C.
         aquifers = [Aquifer("S", 100.0)]

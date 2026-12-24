@@ -10,6 +10,7 @@ is deterministic.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, cast
 
@@ -18,10 +19,17 @@ import yaml
 from quantum_of_solace.analysis import run_quantum_assessment
 from quantum_of_solace.mission import MISSION_SEED, QUANTUM_CODENAME
 
-__all__ = ["load_mission_config", "generate_variables"]
+__all__ = ["hydrate_sections", "load_mission_config", "generate_variables"]
 
 #: Default location of the manuscript config, relative to the package root.
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parents[2] / "docs/manuscript" / "config.yaml"
+#: Directory holding the maintained, unhydrated manuscript sections.
+DEFAULT_SECTIONS_DIR = Path(__file__).resolve().parents[2] / "docs" / "manuscript"
+#: Directory where the token-resolved section copies are written for rendering.
+DEFAULT_RENDER_DIR = Path(__file__).resolve().parents[2] / "output" / "manuscript"
+#: Render sidecars copied next to the hydrated sections.
+_RENDER_SIDECARS = ("config.yaml", "references.bib", "preamble.md")
+_TOKEN_PATTERN = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 
 
 def load_mission_config(config_path: Path | None = None) -> dict[str, Any]:
@@ -157,3 +165,46 @@ def _python_version() -> str:
     import sys
 
     return f"{sys.version_info.major}.{sys.version_info.minor}"
+
+
+def hydrate_sections(
+    variables: dict[str, str] | None = None,
+    sections_dir: Path | None = None,
+    output_dir: Path | None = None,
+) -> list[Path]:
+    """Write token-substituted copies of the numbered manuscript sections.
+
+    Every ``{{TOKEN}}`` in a numbered section is replaced with the value from
+    :func:`generate_variables` (or ``variables`` when supplied). The render
+    sidecars (``config.yaml``, ``references.bib``, ``preamble.md``) are copied
+    alongside so ``output_dir`` renders standalone. Raises ``ValueError`` if a
+    section references a token the generator does not produce.
+
+    Args:
+        variables: Override for the token map (defaults to a fresh
+            :func:`generate_variables`).
+        sections_dir: Directory holding the maintained sections.
+        output_dir: Directory to write the hydrated copies into.
+
+    Returns:
+        The hydrated section paths that were written.
+    """
+    source = Path(sections_dir) if sections_dir is not None else DEFAULT_SECTIONS_DIR
+    target = Path(output_dir) if output_dir is not None else DEFAULT_RENDER_DIR
+    resolved = variables if variables is not None else generate_variables()
+    target.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for section in sorted(source.glob("[0-9]*.md")):
+        text = section.read_text(encoding="utf-8")
+        missing = sorted(set(_TOKEN_PATTERN.findall(text)) - set(resolved))
+        if missing:
+            raise ValueError(f"{section.name} references ungenerated tokens: {missing}")
+        hydrated = _TOKEN_PATTERN.sub(lambda match: resolved[match.group(1)], text)
+        out_path = target / section.name
+        out_path.write_text(hydrated, encoding="utf-8")
+        written.append(out_path)
+    for sidecar in _RENDER_SIDECARS:
+        sidecar_path = source / sidecar
+        if sidecar_path.exists():
+            (target / sidecar).write_text(sidecar_path.read_text(encoding="utf-8"), encoding="utf-8")
+    return written

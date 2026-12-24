@@ -135,10 +135,12 @@ class ReservoirTrace:
 def run_reservoir(dam: Dam, periods: int, restriction_frac: float = 0.0) -> ReservoirTrace:
     """Simulate ``dam`` operation over ``periods`` with a cartel restriction.
 
-    Each period the operator would release up to ``min(storage + inflow,
-    max_release)``; the cartel withholds ``restriction_frac`` of that release
-    to squeeze the downstream demand. Storage is updated by mass balance and
-    clamped to the reservoir ceiling at the end of each period.
+    Each period evaporation is lost from ``storage + inflow`` first, and the
+    operator releases up to ``min(available - evaporation, max_release)`` from
+    what remains; the cartel withholds ``restriction_frac`` of that release to
+    squeeze the downstream demand. Storage is updated by mass balance and
+    clamped to the reservoir ceiling at the end of each period, so no period can
+    release or evaporate more water than is available.
 
     Args:
         dam: The reservoir to simulate.
@@ -157,11 +159,10 @@ def run_reservoir(dam: Dam, periods: int, restriction_frac: float = 0.0) -> Rese
     for period in range(periods):
         available = storage + dam.inflow
         evaporation = available * dam.evaporation_rate
-        unconstrained_release = min(available, dam.max_release)
+        releasable = available - evaporation
+        unconstrained_release = min(releasable, dam.max_release)
         release = unconstrained_release * (1.0 - restriction_frac)
-        storage = min(dam.capacity, available - release - evaporation)
-        if storage < 0.0:
-            storage = 0.0
+        storage = min(dam.capacity, releasable - release)
         states.append(DamState(period=period, storage_after=storage, release=release, evaporation=evaporation))
     return ReservoirTrace(dam=dam, restriction_frac=restriction_frac, states=tuple(states))
 

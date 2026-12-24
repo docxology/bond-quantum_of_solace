@@ -8,7 +8,7 @@ Use Pandoc-citeproc syntax referencing `references.bib`: `[@dijkstra1959note]`.
 
 Refer to figures with Pandoc-crossref: `@fig:delivery` (narrative) or
 `[@fig:leverage]` (parenthetical). Each figure is a markdown image with a
-`{#fig:label}` anchor pointing at `../output/figures/<name>.png`.
+`{#fig:label}` anchor pointing at `../../output/figures/<name>.png`.
 
 ## {{TOKEN}} variables
 

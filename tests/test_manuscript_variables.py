@@ -6,7 +6,13 @@ import pytest
 import yaml
 
 from quantum_of_solace.analysis import run_quantum_assessment
-from quantum_of_solace.manuscript_variables import DEFAULT_CONFIG_PATH, generate_variables, load_mission_config
+from quantum_of_solace.manuscript_variables import (
+    DEFAULT_CONFIG_PATH,
+    DEFAULT_SECTIONS_DIR,
+    generate_variables,
+    hydrate_sections,
+    load_mission_config,
+)
 
 
 def _write_config(path: Path, extra: dict | None = None) -> Path:
@@ -152,3 +158,34 @@ class TestGenerateVariables:
         variables = generate_variables(config_path=config_path)
         for token, value in variables.items():
             assert isinstance(value, str), f"{token} should be a string"
+
+
+class TestHydrateSections:
+    def test_substitutes_tokens_and_copies_existing_sidecars(self, tmp_path: Path):
+        sections = tmp_path / "sections"
+        sections.mkdir()
+        (sections / "00_abstract.md").write_text("Value is {{TOKEN_A}}.\n", encoding="utf-8")
+        (sections / "config.yaml").write_text("paper: {}\n", encoding="utf-8")
+        output = tmp_path / "output"
+
+        written = hydrate_sections({"TOKEN_A": "7"}, sections_dir=sections, output_dir=output)
+
+        assert [path.name for path in written] == ["00_abstract.md"]
+        assert (output / "00_abstract.md").read_text(encoding="utf-8") == "Value is 7.\n"
+        assert (output / "config.yaml").read_text(encoding="utf-8") == "paper: {}\n"
+        # Sidecars absent from the fixture are skipped.
+        assert not (output / "references.bib").exists()
+
+    def test_missing_token_is_rejected(self, tmp_path: Path):
+        sections = tmp_path / "sections"
+        sections.mkdir()
+        (sections / "00_abstract.md").write_text("Value is {{MISSING}}.\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="MISSING"):
+            hydrate_sections({}, sections_dir=sections, output_dir=tmp_path / "output")
+
+    def test_defaults_hydrate_the_real_sections(self, tmp_path: Path):
+        """With no override the live token generator is used on the real sections."""
+        written = hydrate_sections(output_dir=tmp_path / "manuscript")
+        assert len(written) == len(sorted(DEFAULT_SECTIONS_DIR.glob("[0-9]*.md")))
+        for section in written:
+            assert "{{" not in section.read_text(encoding="utf-8")
