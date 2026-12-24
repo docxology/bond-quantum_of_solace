@@ -69,6 +69,43 @@ class TestManuscriptVariablesScript:
         assert variables["BOND_CODENAME"] == "QUANTUM"
 
 
+class TestManuscriptRenderPaths:
+    """The documented render path must resolve figures and hydrate every token."""
+
+    IMAGE_LINK = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
+
+    @staticmethod
+    def _numbered(sections_dir: Path) -> list[Path]:
+        return sorted(sections_dir.glob("[0-9]*.md"))
+
+    @classmethod
+    def _image_targets(cls, sections: list[Path]) -> list[tuple[str, Path]]:
+        targets: list[tuple[str, Path]] = []
+        for section in sections:
+            for link in cls.IMAGE_LINK.findall(section.read_text(encoding="utf-8")):
+                targets.append((section.name, (section.parent / link).resolve()))
+        return targets
+
+    def test_every_manuscript_image_link_resolves(self):
+        assert _run("generate_analysis.py").returncode == 0
+        assert _run("z_generate_manuscript_variables.py").returncode == 0
+        source = self._numbered(PROJECT_ROOT / "docs" / "manuscript")
+        hydrated = self._numbered(PROJECT_ROOT / "output" / "manuscript")
+        for label, sections in (("source", source), ("hydrated", hydrated)):
+            targets = self._image_targets(sections)
+            assert len(targets) == 6, f"expected six {label} figure links, found {len(targets)}"
+            missing = [(name, str(path)) for name, path in targets if not path.is_file()]
+            assert not missing, f"broken {label} manuscript image links: {missing}"
+
+    def test_hydrated_sections_contain_no_raw_tokens(self):
+        assert _run("z_generate_manuscript_variables.py").returncode == 0
+        hydrated = self._numbered(PROJECT_ROOT / "output" / "manuscript")
+        source = self._numbered(PROJECT_ROOT / "docs" / "manuscript")
+        assert len(hydrated) == len(source)
+        offenders = [path.name for path in hydrated if "{{" in path.read_text(encoding="utf-8")]
+        assert not offenders, f"unresolved tokens in hydrated sections: {offenders}"
+
+
 class TestManuscriptCrossReference:
     """Bind manuscript prose to the live token generator, not to a stale artifact."""
 

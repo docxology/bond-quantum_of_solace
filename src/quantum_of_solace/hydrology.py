@@ -154,11 +154,16 @@ class FlowSolution:
     reachable: tuple[str, ...] = ()
 
     def flow_on(self, source: str, target: str) -> float:
-        """Return the flow sent over a specific edge (0.0 if unused)."""
-        for edge_source, edge_target, volume in self.edge_flows:
-            if edge_source == source and edge_target == target:
-                return volume
-        return 0.0
+        """Return the total flow sent from ``source`` to ``target``.
+
+        Parallel routes on the same pair are summed, so this is the pair's sent
+        volume (0.0 when the pair carries no flow).
+        """
+        return sum(
+            volume
+            for edge_source, edge_target, volume in self.edge_flows
+            if edge_source == source and edge_target == target
+        )
 
 
 @dataclass(frozen=True)
@@ -353,14 +358,16 @@ class HydrologicalNetwork:
             raise ValueError(f"{source!r} is not an aquifer (water sources produce the flow)")
 
         adjacency: dict[str, list[_Edge]] = {node: [] for node in self._nodes}
-        forward_index: dict[tuple[str, str], _Edge] = {}
+        # Track one forward edge per declared route, not per (source, target)
+        # pair: parallel routes share a pair and must keep separate flows.
+        forward_edges: list[tuple[Route, _Edge]] = []
 
         for route in self._routes:
             forward = _Edge(route.target, len(adjacency[route.target]), route.capacity)
             reverse = _Edge(route.source, len(adjacency[route.source]), 0.0)
             adjacency[route.source].append(forward)
             adjacency[route.target].append(reverse)
-            forward_index[(route.source, route.target)] = forward
+            forward_edges.append((route, forward))
 
         total = 0.0
         augmentations = 0
@@ -404,8 +411,7 @@ class HydrologicalNetwork:
             augmentations += 1
 
         edge_flows = tuple(
-            (route.source, route.target, route.capacity - forward_index[(route.source, route.target)].capacity)
-            for route in self._routes
+            (route.source, route.target, route.capacity - forward.capacity) for route, forward in forward_edges
         )
         edge_flows = tuple(
             (src_name, tgt_name, volume) for src_name, tgt_name, volume in edge_flows if volume > MAX_FLOW_DELTA
@@ -475,7 +481,10 @@ class HydrologicalNetwork:
     # -- network surgery ---------------------------------------------------
 
     def without_route(self, source: str, target: str) -> HydrologicalNetwork:
-        """Return a copy of the network with the ``source`` → ``target`` route removed."""
+        """Return a copy of the network with every ``source`` → ``target`` route removed.
+
+        Parallel routes on the same pair are removed together.
+        """
         return self.without_routes({(source, target)})
 
     def without_routes(self, excluded: set[tuple[str, str]]) -> HydrologicalNetwork:

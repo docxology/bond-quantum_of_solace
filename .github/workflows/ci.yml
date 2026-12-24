@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv and Python
+        uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.13"
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --extra dev
+
+      - name: Coverage gate
+        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+
+      - name: Ruff
+        run: |
+          uv run ruff check src/ scripts/ tests/
+          uv run ruff format --check src/ scripts/ tests/
+
+      - name: Type check
+        run: uv run mypy src/ scripts/
+
+      - name: No mocks
+        run: |
+          if grep -rnE "unittest\.mock|MagicMock|mocker\.patch|@patch|create_autospec" tests/; then
+            echo "Mock framework found in tests/" >&2
+            exit 1
+          fi
+          echo "no mocks"
+
+      - name: No exemplar leftovers
+        run: |
+          if grep -rn "template_[c]ode_project" . --exclude-dir=.venv --exclude-dir=.git --exclude-dir=vendor; then
+            echo "Exemplar leftover found" >&2
+            exit 1
+          fi
+          echo "no exemplar leftovers"
+
+      - name: Vendored provenance
+        run: uv run python scripts/vendor.py --check
+
+      - name: Deterministic regeneration
+        run: |
+          uv run python scripts/generate_analysis.py
+          uv run python scripts/z_generate_manuscript_variables.py
+          find output -type f -exec sha256sum {} + | sort > /tmp/run1.sha
+          uv run python scripts/generate_analysis.py
+          uv run python scripts/z_generate_manuscript_variables.py
+          find output -type f -exec sha256sum {} + | sort > /tmp/run2.sha
+          diff /tmp/run1.sha /tmp/run2.sha
+          git diff --exit-code

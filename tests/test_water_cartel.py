@@ -89,6 +89,44 @@ class TestRunReservoir:
         assert trace.total_release() > 0
         assert trace.total_evaporation() == 0.0
 
+    def test_full_evaporation_leaves_nothing_to_release(self):
+        """With evaporation_rate=1.0 the whole available volume evaporates."""
+        dam = _dam(initial_storage=10.0, inflow=0.0, max_release=10.0, evaporation_rate=1.0)
+        state = run_reservoir(dam, 1).states[0]
+        assert state.evaporation == pytest.approx(10.0)
+        assert state.release == 0.0
+        assert state.storage_after == 0.0
+        assert 10.0 - state.release - state.evaporation - state.storage_after == pytest.approx(0.0)
+
+    def test_period_mass_balance_never_creates_water(self):
+        """release + evaporation + stored water must never exceed what was available."""
+        for initial in (0.0, 10.0, 50.0, 100.0):
+            for inflow in (0.0, 5.0, 50.0):
+                for evaporation in (0.0, 0.5, 1.0):
+                    for max_release in (0.0, 10.0, 200.0):
+                        for restriction in (0.0, 0.5, 1.0):
+                            dam = _dam(
+                                capacity=100.0,
+                                initial_storage=initial,
+                                inflow=inflow,
+                                max_release=max_release,
+                                evaporation_rate=evaporation,
+                            )
+                            storage = initial
+                            for state in run_reservoir(dam, 4, restriction).states:
+                                available = storage + inflow
+                                residual = available - state.release - state.evaporation - state.storage_after
+                                assert residual >= -1e-9
+                                storage = state.storage_after
+
+    def test_default_fleet_respects_mass_balance(self):
+        for dam in default_dams():
+            storage = dam.initial_storage
+            for state in run_reservoir(dam, 12, 0.5).states:
+                residual = storage + dam.inflow - state.release - state.evaporation - state.storage_after
+                assert residual >= -1e-9
+                storage = state.storage_after
+
 
 class TestLeverage:
     def test_withheld_volume(self):

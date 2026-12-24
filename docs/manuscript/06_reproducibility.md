@@ -46,6 +46,6 @@ caught at test time.
 ## Configuration hash
 
 The manuscript identity (title, subtitle, version, date) is authored once in
-`manuscript/config.yaml` ({{BOND_VERSION}}, dated {{CONFIG_DATE}}) and injected
+`docs/manuscript/config.yaml` ({{BOND_VERSION}}, dated {{CONFIG_DATE}}) and injected
 via `quantum_of_solace/manuscript_variables.py`, never duplicated in prose.
 Keywords: {{CONFIG_KEYWORDS}}. Actors modelled: {{CARTEL_ACTORS}}.

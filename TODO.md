@@ -35,6 +35,9 @@ unresolved from the audit.
 test passes a fleet missing one controlled dam and asserts
 `controlled_dam_count == 1` alongside `ownership_share == 1/len(fleet)` — a test
 that fails against today's code.
+*Closed 2026-12-23:* `controlled_dam_count` and `controlled_dams` are now
+derived from the supplied fleet, with tests for a fleet missing one controlled
+dam and for a fleet with none.
 *Command:* `uv run pytest tests/test_analysis.py -k controlled -v`
 
 **C2 — closed 2026-11-03: the `bond-api` path dependency is the sibling-relative form.**
