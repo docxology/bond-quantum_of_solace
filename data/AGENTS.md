@@ -15,7 +15,7 @@ modules that produce it, and a `determinism` flag.
 - **Every claim needs a token.** If you add a claim, add the corresponding
   manuscript variable in `src/quantum_of_solace/manuscript_variables.py` first.
 - **Every attribution needs a real citation.** The `reference` field is a bibtex
-  key that must exist in `manuscript/references.bib`, and `module` must resolve
+  key that must exist in `docs/manuscript/references.bib`, and `module` must resolve
   to a callable inside `quantum_of_solace`.
 - Nothing in `src/` reads this file; it is validation input only.
 

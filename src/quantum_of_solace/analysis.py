@@ -108,8 +108,8 @@ def assess_water_cartel(
     """Headline water-cartel metrics: leverage report and controlled dams.
 
     ``aggregate_leverage`` is a horizon-consistent share in ``[0, 1]``: total
-    withheld volume over ``periods`` divided by the demand served over the same
-    ``periods`` (``horizon_demand``).
+    withheld volume over ``periods``, capped at the demand served over the same
+    ``periods``, divided by that ``horizon_demand``.
 
     ``ownership_share`` is the cartel's share of the dam fleet by count, and
     ``leverage_to_ownership`` divides the leverage share by it. That ratio is

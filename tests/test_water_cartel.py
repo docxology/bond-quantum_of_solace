@@ -161,6 +161,17 @@ class TestLeverage:
         assert short == pytest.approx(long, abs=1e-9)
         assert short == pytest.approx(0.375, abs=1e-9)  # (15*0.5) / 20
 
+    def test_dam_leverage_caps_at_whole_horizon_demand(self):
+        """A high outlet or storage cannot push the share above 1."""
+        dam = _dam(
+            capacity=200.0,
+            initial_storage=100.0,
+            inflow=40.0,
+            downstream_demand=10.0,
+            max_release=60.0,
+        )
+        assert dam_leverage(dam, 12, 0.5) == pytest.approx(1.0)
+
     def test_horizon_demand_volume(self):
         dam = _dam(downstream_demand=20.0)
         assert horizon_demand_volume(dam, 6) == 120.0
@@ -217,6 +228,18 @@ class TestCartelLeverage:
         dam = _dam(downstream_demand=0.0)
         report = cartel_leverage([dam], {"d"}, 0.5, 2)
         assert report["aggregate"] == 0.0
+
+    def test_high_outlet_fleet_aggregate_and_per_dam_stay_in_unit_interval(self):
+        dam = _dam(
+            capacity=200.0,
+            initial_storage=100.0,
+            inflow=40.0,
+            downstream_demand=10.0,
+            max_release=60.0,
+        )
+        report = cartel_leverage([dam], {"d"}, 0.5, 12)
+        assert report["aggregate"] == pytest.approx(1.0)
+        assert report["per_dam"]["d"]["leverage"] == pytest.approx(1.0)
 
 
 class TestFractionValidation:

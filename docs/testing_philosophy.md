@@ -70,7 +70,7 @@ does not provide. Three habits enforce that here.
 the digits change. Token comparisons go through `float()`.
 
 **Assert the scan set is non-empty.** The manuscript cross-reference test walks
-`manuscript/[0-9]*.md` for tokens. If the glob matched nothing, the set
+`docs/manuscript/[0-9]*.md` for tokens. If the glob matched nothing, the set
 difference would be empty and the test would pass vacuously, so a companion
 test asserts the section count and the token count are both above a floor.
 

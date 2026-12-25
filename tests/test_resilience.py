@@ -136,6 +136,31 @@ class TestInterdictionSequence:
         assert seq[0].delivery_after == pytest.approx(0.0)
 
 
+class TestParallelRouteNetworks:
+    """Parallel routes are separate cuts, not one jointly removed pair."""
+
+    @staticmethod
+    def _parallel_network() -> HydrologicalNetwork:
+        return HydrologicalNetwork(
+            [Aquifer("a", 100.0)],
+            [Route("a", "b", 5.0, 1.0, 0.0), Route("a", "b", 10.0, 1.0, 0.0)],
+        )
+
+    def test_single_route_criticality_removes_one_leg(self):
+        critical = single_route_criticality(self._parallel_network())
+        assert [(entry.delivery_after, entry.loss, entry.route_index) for entry in critical] == [
+            (5.0, 10.0, 1),
+            (10.0, 5.0, 0),
+        ]
+
+    def test_interdiction_sequence_cuts_one_leg_at_a_time(self):
+        sequence = interdiction_sequence(self._parallel_network(), steps=3)
+        assert [(step.delivery_after, step.step_loss) for step in sequence] == [(5.0, 10.0), (0.0, 5.0)]
+
+    def test_resilience_index_survives_parallel_network(self):
+        assert resilience_index(self._parallel_network()) == pytest.approx(0.5)
+
+
 class TestResilienceIndex:
     def test_default(self):
         # Retained fractions over the six single cuts: 60, 70, 75, 75, 80, 80

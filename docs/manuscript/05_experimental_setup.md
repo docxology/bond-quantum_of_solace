@@ -6,7 +6,7 @@ package's own pytest gate.
 
 ## Software environment
 
-* Python {{PYTHON_VERSION}} (the project pins `requires-python >= 3.10`)
+* Python {{PYTHON_VERSION}} (the project pins `requires-python >= 3.11`)
 * `numpy`, `matplotlib`, `pyyaml` as runtime dependencies
 * `bond-api` (the frozen protocol) as a path dependency
 * `pytest`, `pytest-cov`, `mypy`, `ruff` as dev dependencies

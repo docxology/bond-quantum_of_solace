@@ -20,7 +20,9 @@ Algorithms (all deterministic, computed from supplied data):
 
 Leverage ratios are dimensionally consistent: ``downstream_demand`` is a
 per-period rate on the same time base as ``inflow``, so every ratio divides a
-horizon volume by a horizon volume and lands in ``[0, 1]``.
+horizon volume by a horizon volume. Withholding is capped at the horizon demand
+it serves, so leverage lands in ``[0, 1]`` even when a dam's outlet or storage
+exceeds its downstream demand.
 
 The module imports only the standard library and carries no ``bond_api`` or
 infrastructure dependency.
@@ -183,14 +185,17 @@ def dam_leverage(dam: Dam, periods: int, restriction_frac: float) -> float:
 
     Both sides of the ratio are horizon quantities: the withheld volume
     accumulated over ``periods`` is compared against the demand accumulated
-    over the same ``periods`` (``downstream_demand * periods``), so the result
-    is a dimensionless share in ``[0, 1]`` rather than a period-count-inflated
-    number. Zero when the dam has no downstream demand to squeeze.
+    over the same ``periods`` (``downstream_demand * periods``). Withheld
+    volume is capped at that horizon demand — a cartel cannot withhold more
+    than the demand the dam serves — so the result is a dimensionless share in
+    ``[0, 1]`` rather than a period-count-inflated number or a value above the
+    whole demand base. Zero when the dam has no downstream demand to squeeze.
     """
     horizon_demand = horizon_demand_volume(dam, periods)
     if horizon_demand <= 0.0:
         return 0.0
-    return withheld_volume(dam, periods, restriction_frac) / horizon_demand
+    withheld = min(withheld_volume(dam, periods, restriction_frac), horizon_demand)
+    return withheld / horizon_demand
 
 
 def horizon_demand_volume(dam: Dam, periods: int) -> float:
@@ -218,8 +223,8 @@ def cartel_leverage(
     is the total withheld volume across controlled dams divided by the total
     downstream demand **over the same horizon** — that is, the sum of every
     dam's per-period ``downstream_demand`` times ``periods``. Both numerator
-    and denominator are horizon volumes, so the aggregate is a share in
-    ``[0, 1]``.
+    and denominator are horizon volumes, and the numerator is capped at the
+    horizon demand, so the aggregate is a share in ``[0, 1]``.
 
     Returns:
         A deterministic report dict with per-dam breakdown, an ``aggregate``
@@ -244,12 +249,12 @@ def cartel_leverage(
             "delivered_volume": delivered,
             "withheld_volume": withheld,
             "horizon_demand": dam_horizon_demand,
-            "leverage": withheld / dam_horizon_demand if dam_horizon_demand > 0.0 else 0.0,
+            "leverage": min(withheld, dam_horizon_demand) / dam_horizon_demand if dam_horizon_demand > 0.0 else 0.0,
         }
         horizon_demand += dam_horizon_demand
         if is_controlled:
             total_withheld += withheld
-    aggregate = total_withheld / horizon_demand if horizon_demand > 0.0 else 0.0
+    aggregate = min(total_withheld, horizon_demand) / horizon_demand if horizon_demand > 0.0 else 0.0
     return {
         "per_dam": per_dam,
         "aggregate": aggregate,

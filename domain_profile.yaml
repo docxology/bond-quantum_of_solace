@@ -25,7 +25,7 @@ artifact_expectations:
   - src/quantum_of_solace/shapley.py
   - src/quantum_of_solace/mission.py
   - scripts/run_mission.py
-  - manuscript/[0-9]*.md
+  - docs/manuscript/[0-9]*.md
 
 benchmark_rubric:
   primary_metric: "aggregate cartel leverage"

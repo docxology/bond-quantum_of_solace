@@ -107,9 +107,10 @@ uv run python scripts/z_generate_manuscript_variables.py  # the manuscript token
 uv run python scripts/run_mission.py full                 # the five-stage mission flow
 ```
 
-Note: `bond-api` is a path dependency on the BOND suite checkout
-(`[tool.uv.sources]` in `pyproject.toml`); a standalone clone must provide that
-path for `uv sync` to resolve.
+Note: `bond-api` is resolved from the committed vendored copy at
+`vendor/bond-api` (`[tool.uv.sources]` in `pyproject.toml`), so a standalone
+clone needs no sibling BOND-suite checkout. See `VENDOR.md` for its
+provenance.
 
 `run_mission.py` also accepts a single phase — `brief`, `recon`, `plan`,
 `execute` or `debrief` — and an optional goal string:
