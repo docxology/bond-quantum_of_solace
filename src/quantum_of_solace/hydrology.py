@@ -117,6 +117,8 @@ class Route:
         _require_number(self.capacity, "Route.capacity")
         _require_number(self.distance_km, "Route.distance_km")
         _require_fraction(self.evaporation, "Route.evaporation")
+        if self.evaporation >= 1.0:
+            raise ValueError("Route.evaporation must be < 1.0; a fully evaporating route delivers nothing")
         _require_number(self.cost_per_unit, "Route.cost_per_unit")
 
 
@@ -205,6 +207,8 @@ class HydrologicalNetwork:
             raise ValueError("a water network needs at least one aquifer")
         self._aquifers: dict[str, Aquifer] = {}
         for aquifer in aquifers:
+            if aquifer.name in self._aquifers:
+                raise ValueError(f"duplicate aquifer name: {aquifer.name!r}")
             self._aquifers[aquifer.name] = aquifer
         self._routes: list[Route] = list(routes)
         if not self._routes:
@@ -214,7 +218,11 @@ class HydrologicalNetwork:
         for route in self._routes:
             self._out.setdefault(route.source, []).append(route)
 
-        self._nodes: tuple[str, ...] = tuple(sorted(set(self._aquifers) | {r.target for r in self._routes}))
+        nodes = set(self._aquifers) | {route.target for route in self._routes}
+        for route in self._routes:
+            if route.source not in nodes:
+                raise ValueError(f"Route.source {route.source!r} is not an aquifer or a route target")
+        self._nodes: tuple[str, ...] = tuple(sorted(nodes))
 
     # -- queries -----------------------------------------------------------
 
@@ -483,9 +491,26 @@ class HydrologicalNetwork:
     def without_route(self, source: str, target: str) -> HydrologicalNetwork:
         """Return a copy of the network with every ``source`` → ``target`` route removed.
 
-        Parallel routes on the same pair are removed together.
+        Parallel routes on the same pair are removed together. To remove one
+        declared route while leaving its parallel siblings in service, use
+        :meth:`without_route_index` with the index from :attr:`routes`.
         """
         return self.without_routes({(source, target)})
+
+    def without_route_index(self, index: int) -> HydrologicalNetwork:
+        """Return a copy of the network with the route at ``index`` removed.
+
+        This removes exactly one declared route, so parallel routes on the same
+        ``(source, target)`` pair are treated as separate cuts. Raises
+        ``ValueError`` when the removal would leave no routes or when ``index``
+        does not name a declared route.
+        """
+        if not isinstance(index, int) or isinstance(index, bool) or not (0 <= index < len(self._routes)):
+            raise ValueError(f"route index must be in [0, {len(self._routes) - 1}]")
+        remaining = [route for position, route in enumerate(self._routes) if position != index]
+        if not remaining:
+            raise ValueError("cannot remove every route from the network")
+        return HydrologicalNetwork(list(self._aquifers.values()), remaining)
 
     def without_routes(self, excluded: set[tuple[str, str]]) -> HydrologicalNetwork:
         """Return a copy of the network with every excluded route removed.

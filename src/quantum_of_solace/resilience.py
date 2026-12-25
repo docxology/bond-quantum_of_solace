@@ -61,6 +61,7 @@ class RouteCriticality:
     target: str
     delivery_after: float
     loss: float
+    route_index: int = 0
 
     @property
     def loss_fraction(self) -> float:
@@ -74,23 +75,26 @@ def single_route_criticality(
 ) -> list[RouteCriticality]:
     """Rank every route by the delivery lost if it alone is interdicted.
 
-    Returns entries sorted by loss descending (most critical first). When the
-    network has a single route, interdicting it leaves zero delivery.
+    Returns entries sorted by loss descending (most critical first). Each
+    declared route is removed individually, so parallel routes on one pair are
+    evaluated as separate cuts. When the network has a single route,
+    interdicting it leaves zero delivery.
     """
     if baseline is None:
         baseline = total_delivery(network)
     entries: list[RouteCriticality] = []
-    for route in network.routes:
+    for route_index, route in enumerate(network.routes):
         if len(network.routes) == 1:
             delivery_after = 0.0
         else:
-            delivery_after = total_delivery(network.without_route(route.source, route.target))
+            delivery_after = total_delivery(network.without_route_index(route_index))
         entries.append(
             RouteCriticality(
                 source=route.source,
                 target=route.target,
                 delivery_after=delivery_after,
                 loss=max(0.0, baseline - delivery_after),
+                route_index=route_index,
             )
         )
     return sorted(entries, key=lambda entry: entry.loss, reverse=True)
@@ -133,7 +137,7 @@ def interdiction_sequence(network: HydrologicalNetwork, steps: int = 3) -> list[
         if len(current.routes) == 1:
             delivery_after = 0.0  # the last route severs the network entirely
         else:
-            current = current.without_route(most_critical.source, most_critical.target)
+            current = current.without_route_index(most_critical.route_index)
             delivery_after = total_delivery(current)
         step_loss = max(0.0, baseline - delivery_after)
         cumulative += step_loss

@@ -8,7 +8,7 @@ bibliography key for each algorithm attribution.
 **The ledger is checked, not trusted.** `tests/test_claim_ledger.py` re-derives
 every entry from the live assessment via `generate_variables()` and fails if a
 value has drifted, if a claim names a token that is not generated, if an
-attribution cites a bib key absent from `manuscript/references.bib`, or if it
+attribution cites a bib key absent from `docs/manuscript/references.bib`, or if it
 names a symbol that does not resolve. A stale claim is therefore a test
 failure, not a quiet lie — which is the only way a file like this stays worth
 reading.

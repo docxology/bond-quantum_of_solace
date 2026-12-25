@@ -42,7 +42,9 @@ dataclasses; `HydrologicalNetwork` holds them and answers:
   edges, returning total flow, per-edge flows, the augmentation count, and the
   residual-reachable node set (the source side of the minimum cut).
 * `without_route` / `without_routes` → structural surgery returning a new
-  network, which is how the interdiction model works.
+  network, which is how the interdiction model works. `without_route_index`
+  removes one declared route, so parallel routes on a pair are independent
+  cuts.
 * `default_network()` → the canonical fixed instance.
 
 ### `water_cartel.py` — reservoirs and withholding

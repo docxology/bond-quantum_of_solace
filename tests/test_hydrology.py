@@ -56,6 +56,7 @@ class TestRoute:
             {"source": "a", "target": "b", "capacity": -1.0, "distance_km": 1.0, "evaporation": 0.0},
             {"source": "a", "target": "b", "capacity": 1.0, "distance_km": -1.0, "evaporation": 0.0},
             {"source": "a", "target": "b", "capacity": 1.0, "distance_km": 1.0, "evaporation": 1.5},
+            {"source": "a", "target": "b", "capacity": 1.0, "distance_km": 1.0, "evaporation": 1.0},
             {
                 "source": "a",
                 "target": "b",
@@ -99,6 +100,21 @@ class TestHydrologicalNetworkInit:
     def test_empty_routes(self):
         with pytest.raises(ValueError):
             HydrologicalNetwork([Aquifer("a", 1.0)], [])
+
+    def test_duplicate_aquifer_names_are_rejected(self):
+        with pytest.raises(ValueError, match="duplicate aquifer name"):
+            HydrologicalNetwork(
+                [Aquifer("a", 10.0), Aquifer("a", 20.0)],
+                [Route("a", "b", 5.0, 1.0, 0.0)],
+            )
+
+    def test_undeclared_route_source_is_rejected(self):
+        """A route source must be an aquifer or a target of another route."""
+        with pytest.raises(ValueError, match="Route.source"):
+            HydrologicalNetwork(
+                [Aquifer("a", 10.0)],
+                [Route("x", "b", 5.0, 1.0, 0.0), Route("a", "b", 5.0, 1.0, 0.0)],
+            )
 
 
 @pytest.fixture
@@ -197,6 +213,26 @@ class TestNetworkSurgery:
         net = HydrologicalNetwork([Aquifer("a", 5.0)], [Route("a", "b", 5.0, 1.0, 0.0)])
         with pytest.raises(ValueError):
             net.without_routes({("a", "b")})
+
+    def test_without_route_index_removes_one_parallel_leg(self):
+        net = HydrologicalNetwork(
+            [Aquifer("a", 100.0)],
+            [Route("a", "b", 5.0, 1.0, 0.0), Route("a", "b", 10.0, 1.0, 0.0)],
+        )
+        pruned = net.without_route_index(1)
+        assert len(pruned.routes) == 1
+        assert pruned.routes[0].capacity == 5.0
+
+    def test_without_route_index_rejects_out_of_range_index(self):
+        net = HydrologicalNetwork([Aquifer("a", 5.0)], [Route("a", "b", 5.0, 1.0, 0.0)])
+        for index in (-1, 1, True):
+            with pytest.raises(ValueError, match="route index"):
+                net.without_route_index(index)
+
+    def test_without_route_index_rejects_removing_the_last_route(self):
+        net = HydrologicalNetwork([Aquifer("a", 5.0)], [Route("a", "b", 5.0, 1.0, 0.0)])
+        with pytest.raises(ValueError, match="cannot remove every route"):
+            net.without_route_index(0)
 
 
 class TestMaxFlow:

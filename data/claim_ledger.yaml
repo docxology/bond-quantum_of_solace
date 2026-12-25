@@ -41,7 +41,8 @@ claims:
     claim: >-
       Controlling 2 of 3 dams at a 0.5 restriction withholds 0.251 of the
       fleet's downstream demand over the 12-period horizon. Numerator and
-      denominator are both horizon volumes, so the value is a share in [0, 1].
+      denominator are both horizon volumes (the numerator capped at horizon
+      demand), so the value is a share in [0, 1].
     value: 0.251
     tolerance: 0.0005
     token: "RESULT_AGG_LEVERAGE"

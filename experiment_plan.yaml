@@ -14,10 +14,10 @@ conditions:
 primary_metric:
   name: "aggregate cartel leverage"
   definition: >-
-    Total volume withheld by the controlled dams over the horizon, divided by
-    the demand the whole fleet serves over the same horizon
-    (sum of per-period downstream_demand x periods). Both sides are horizon
-    volumes, so the metric is a dimensionless share in [0, 1].
+    Total volume withheld by the controlled dams over the horizon (capped at
+    the horizon demand), divided by the demand the whole fleet serves over the
+    same horizon (sum of per-period downstream_demand x periods). Both sides
+    are horizon volumes, so the metric is a dimensionless share in [0, 1].
   source: "quantum_of_solace.analysis.assess_water_cartel"
 
 secondary_metrics:
