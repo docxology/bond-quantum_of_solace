@@ -131,17 +131,8 @@ Carried over unresolved from the audit.
 quantity-phrase gate, and the grep below finds nothing.
 *Command:* `grep -rn "results narrative" docs/ || echo "gate description updated"`
 
-**D2 — the manuscript has never been rendered.** All nine sections
-(`manuscript/00_abstract.md` … `99_references.md`) are complete and
-token-hydrated, and `output/figures/` holds all six PNGs, but the manuscript has
-only ever been checked as markdown. It has not been through the template render
-pipeline, so figure placement, the `@fig:` cross-references and the
-`references.bib` bibliography are unverified in output form. A first render
-routinely leaves `??` cross-references.
-*Done when:* a PDF exists and a visual read of the rendered pages confirms zero
-`??` references, all six figures placed, and a populated bibliography.
-*Command:* render via the template pipeline, then
-`pdftotext <out>.pdf - | grep -c '??'` expecting `0`
+**D2 — the manuscript has never been rendered.** **Resolved 2026-12-26.** The hydrated manuscript was rendered with Pandoc 3.15 + pandoc-crossref 0.3.27 + XeLaTeX to PDF and HTML; artifacts and a validation receipt are retained at [`docs/releases/v0.1.0/`](docs/releases/v0.1.0/). Visual/text checks confirm 16 PDF pages, zero `??` unresolved references, all six figures embedded, and a populated 12-entry bibliography; `tests/test_manuscript_render.py` gates source cross-references, citations, figures, artifact hashes, and rendered text.
+*Command:* `uv run --no-sync python scripts/generate_analysis.py && uv run --no-sync python scripts/z_generate_manuscript_variables.py`, then the PDF/HTML commands recorded in [`render-receipt.json`](docs/releases/v0.1.0/render-receipt.json).
 
 ### Extension
 

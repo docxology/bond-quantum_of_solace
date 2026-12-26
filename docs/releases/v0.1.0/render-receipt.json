@@ -1,0 +1,48 @@
+{
+  "schema": "quantum-of-solace.manuscript-render-receipt/1",
+  "version": "0.1.0",
+  "rendered_utc": "2026-12-26T06:00:00Z",
+  "source_documents": "docs/manuscript/[0-9][0-9]_*.md",
+  "render_commands": {
+    "pdf": "cd output/manuscript && pandoc --standalone --fail-if-warnings --pdf-engine=xelatex --filter pandoc-crossref --metadata-file=config.yaml --citeproc --bibliography=references.bib [0-9][0-9]_*.md -o working-draft.pdf",
+    "html": "cd output/manuscript && pandoc --standalone --fail-if-warnings --to html5 --embed-resources --mathml --filter pandoc-crossref --metadata-file=config.yaml --citeproc --bibliography=references.bib [0-9][0-9]_*.md -o working-draft.html",
+    "hydrate": "uv run --no-sync python scripts/generate_analysis.py && uv run --no-sync python scripts/z_generate_manuscript_variables.py"
+  },
+  "tools": {
+    "pandoc": "3.15",
+    "pandoc-crossref": "0.3.27",
+    "xelatex": "present",
+    "pdftotext": "present",
+    "pdfimages": "present"
+  },
+  "artifacts": {
+    "pdf": {
+      "path": "docs/releases/v0.1.0/manuscript.pdf",
+      "bytes": 267079,
+      "sha256": "1be927ddb7cf151431f20a7be27a6c5b3ff54798e22d997f3d8b1bbdff1af1b9",
+      "pages": 16
+    },
+    "html": {
+      "path": "docs/releases/v0.1.0/manuscript.html",
+      "bytes": 278688,
+      "sha256": "eacc52f80820c6a7cc6e020f9a293736c9fa0599af9630a3e0aadd9d8db16de0"
+    }
+  },
+  "validation": {
+    "unresolved_qq_count": 0,
+    "figure_image_count": 6,
+    "figure_labels": [
+      "Figure 1:",
+      "Figure 2:",
+      "Figure 3:",
+      "Figure 4:",
+      "Figure 5:",
+      "Figure 6:"
+    ],
+    "bibliography_entry_count": 12,
+    "cited_bib_keys_count": 12,
+    "citation_keys_resolve": true,
+    "figures_placed": true,
+    "bibliography_populated": true
+  }
+}
