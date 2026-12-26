@@ -64,7 +64,7 @@ Never hand-author a number in prose — not in the manuscript, not in the README
 Result tokens come from `analysis.py` via `manuscript_variables.py` and
 `scripts/z_generate_manuscript_variables.py`. Two live tests enforce this: one
 re-derives the token map and fails if a token used in a numbered section is not
-produced, the other fails on any bare decimal left in the results narrative.
+produced, the other fails on any bare decimal left in any numbered manuscript section, and a further gate catches word-numeral quantity claims that carry no token.
 
 The same discipline applies to documentation. Do not paste a coverage
 percentage or a test count into a doc — describe the gate and let the reader

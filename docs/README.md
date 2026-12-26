@@ -34,4 +34,4 @@ No number in this package is written by hand. Results come from
 `quantum_of_solace/analysis.py`, reach the manuscript as tokens through
 `manuscript_variables.py`, and are checked by a live test that re-derives the
 token map and fails on any token used in prose but not produced — plus a second
-test that fails on any bare decimal left in the results narrative.
+tests that fail on any bare decimal left in any numbered manuscript section and on untokenized word-numeral quantity claims.
