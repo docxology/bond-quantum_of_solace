@@ -60,3 +60,8 @@ XeLaTeX installation. The figure links in the sections are relative to this
 directory and resolve to `output/figures/`, which
 `scripts/generate_analysis.py` writes. Output:
 `output/manuscript/working-draft.pdf`.
+
+
+## Retained render receipt
+
+The first validated render artifacts and command/hash receipt live at [`docs/releases/v0.1.0/`](../releases/v0.1.0/render-receipt.json) (PDF + HTML); `tests/test_manuscript_render.py` checks source cross-references and receipt integrity.

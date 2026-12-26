@@ -107,7 +107,7 @@ max-flow/min-cut theorem.
 ## Cooperative power (`quantum_of_solace/shapley.py`)
 
 Multi-resource control is cast as a transferable-utility coalition game with a
-diminishing-returns value function ``v(S) = Σ_c w_c·√(Σ_{a∈S} share)`` and
+diminishing-returns value function ``v(S) = Σ_c w_c·√(Σ_{a in S} share)`` and
 solved **exactly** by full enumeration: :func:`shapley_value` (efficiency always
 holds: the values sum to the grand-coalition value), :func:`banzhaf_power`
 (normalised continuous Banzhaf–Coleman index), :func:`power_ranking`, and
