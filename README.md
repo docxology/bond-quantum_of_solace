@@ -142,3 +142,7 @@ film packages plus the shared infrastructure (`bond-api`, `bond-utilities`, `bon
 See [`docs/agent_instructions.md`](docs/agent_instructions.md) for the
 guardrails and [`docs/architecture.md`](docs/architecture.md) for the
 module-by-module map. The [documentation index](docs/README.md) lists the rest.
+
+## License
+
+Released under the MIT License ([`LICENSE`](LICENSE)).

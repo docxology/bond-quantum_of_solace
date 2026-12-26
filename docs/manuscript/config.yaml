@@ -37,3 +37,6 @@ keywords:
 metadata:
   license: "MIT"
   language: "en"
+files:
+  - repository_overview.md
+  - 99_references.md

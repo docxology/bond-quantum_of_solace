@@ -48,3 +48,5 @@ __all__ = [
     "shapley_value",
     "single_route_criticality",
 ]
+
+__version__ = "0.1.0"
