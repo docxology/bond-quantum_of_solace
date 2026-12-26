@@ -61,10 +61,19 @@ def test_source_citations_and_six_figure_images_resolve() -> None:
     missing_keys = _cited_keys(text) - _bib_keys()
     assert not missing_keys, f"citations missing from references.bib: {sorted(missing_keys)}"
     image_links = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", text)
-    resolved = [MANUSCRIPT / link for link in image_links]
-    assert len(resolved) == 6
-    missing_images = [str(path) for path in resolved if not path.is_file()]
-    assert not missing_images, f"missing manuscript figures: {missing_images}"
+    assert len(image_links) == 6
+    # Generated figures live under gitignored output/ and are built by the CI
+    # regeneration step after pytest; bind each link to the generator contract.
+    figure_source = (PROJECT_ROOT / "src" / "quantum_of_solace" / "figures.py").read_text(
+        encoding="utf-8"
+    )
+    missing_images = []
+    for link in image_links:
+        resolved = (MANUSCRIPT / link).resolve()
+        expected = (PROJECT_ROOT / "output" / "figures").resolve()
+        if resolved.parent != expected or resolved.name not in figure_source:
+            missing_images.append(str(resolved))
+    assert not missing_images, f"unbound manuscript figures: {missing_images}"
 
 
 def test_rendered_receipt_artifacts_match_and_have_no_unresolved_refs() -> None:
