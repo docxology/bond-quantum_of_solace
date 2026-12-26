@@ -64,9 +64,7 @@ def test_source_citations_and_six_figure_images_resolve() -> None:
     assert len(image_links) == 6
     # Generated figures live under gitignored output/ and are built by the CI
     # regeneration step after pytest; bind each link to the generator contract.
-    figure_source = (PROJECT_ROOT / "src" / "quantum_of_solace" / "figures.py").read_text(
-        encoding="utf-8"
-    )
+    figure_source = (PROJECT_ROOT / "src" / "quantum_of_solace" / "figures.py").read_text(encoding="utf-8")
     missing_images = []
     for link in image_links:
         resolved = (MANUSCRIPT / link).resolve()
@@ -94,16 +92,12 @@ def test_rendered_receipt_artifacts_match_and_have_no_unresolved_refs() -> None:
 
     pdf = PROJECT_ROOT / receipt["artifacts"]["pdf"]["path"]
     if shutil.which("pdftotext"):
-        text = subprocess.run(
-            ["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True
-        ).stdout
+        text = subprocess.run(["pdftotext", str(pdf), "-"], capture_output=True, text=True, check=True).stdout
         assert "??" not in text
         for index in range(1, 7):
             assert f"Figure {index}:" in text
         assert "References" in text
     if shutil.which("pdfimages"):
-        listing = subprocess.run(
-            ["pdfimages", "-list", str(pdf)], capture_output=True, text=True, check=True
-        ).stdout
+        listing = subprocess.run(["pdfimages", "-list", str(pdf)], capture_output=True, text=True, check=True).stdout
         image_rows = [line for line in listing.splitlines() if len(line.split()) > 2 and line.split()[2] == "image"]
         assert len(image_rows) == 6
