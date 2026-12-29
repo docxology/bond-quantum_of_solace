@@ -6,6 +6,10 @@ All notable changes to `bond-quantum_of_solace` are documented here. The format 
 
 ## [Unreleased]
 
+### Fixed
+
+- Include the `bond-api` README’s linked `TODO.md` in the vendor copy and its checks. The new upstream pin preserves all previously copied files.
+
 ## [2026.12.29] (planned)
 
 ### Changed
