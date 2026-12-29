@@ -40,6 +40,7 @@ from bond_api.protocol import (
 )
 from bond_api.registry import GadgetRegistry
 
+from quantum_of_solace import __version__
 from quantum_of_solace.analysis import (
     INTERDICTION_STEPS,
     RESTRICTION_FRAC,
@@ -57,7 +58,7 @@ __all__ = ["GADGET_REGISTRY", "MISSION_SEED", "QUANTUM_CODENAME", "MissionProvid
 #: The film's mission codename.
 QUANTUM_CODENAME = "QUANTUM"
 #: Package version reported in provenance.
-_PACKAGE_VERSION = "0.1.0"
+_PACKAGE_VERSION = __version__
 #: Deterministic RNG seed (0 = no randomness; this film uses none).
 MISSION_SEED = 0
 
