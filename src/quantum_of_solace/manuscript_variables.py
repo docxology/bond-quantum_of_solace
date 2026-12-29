@@ -16,6 +16,7 @@ from typing import Any, cast
 
 import yaml
 
+from quantum_of_solace import __version__
 from quantum_of_solace.analysis import run_quantum_assessment
 from quantum_of_solace.mission import MISSION_SEED, QUANTUM_CODENAME
 
@@ -84,7 +85,7 @@ def generate_variables(
     return {
         "BOND_IDENTITY": cast("str", paper.get("title", "Quantum of Solace")),
         "BOND_CODENAME": QUANTUM_CODENAME,
-        "BOND_VERSION": cast("str", paper.get("version", "0.1.0")),
+        "BOND_VERSION": cast("str", paper.get("version", __version__)),
         "BOND_SUBTITLE": cast("str", paper.get("subtitle", "")),
         "CONFIG_KEYWORDS": ", ".join(str(k) for k in keywords),
         "CONFIG_DATE": date_stamp,

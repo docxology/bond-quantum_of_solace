@@ -26,9 +26,9 @@ uv run ruff check src/ scripts/ tests/
 uv run ruff format --check src/ scripts/ tests/
 uv run mypy src/ scripts/
 uv run pytest tests/ --cov=src --cov-fail-under=90
-uv run python scripts/00_preflight.py
+uv run python scripts/run_mission.py full
 ```
 
 The full hydrated manuscript stays under `docs/manuscript/`; this overview and
 `99_references.md` are placeholder-free sections for the repository-standard
-view. Version is 0.1.0.
+view. Version is 2026.12.29.

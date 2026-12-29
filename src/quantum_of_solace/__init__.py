@@ -49,4 +49,4 @@ __all__ = [
     "single_route_criticality",
 ]
 
-__version__ = "0.1.0"
+__version__ = "2026.12.29"
